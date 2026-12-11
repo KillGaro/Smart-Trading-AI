@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
 using SmartTrading.MarketData;
+using SmartTrading.Security;
 
 namespace SmartTrading;
 
@@ -23,6 +24,7 @@ public partial class MainWindow : Window
         _tickerView = CollectionViewSource.GetDefaultView(_tickers);
         _tickerView.Filter = FilterTicker;
         MarketGrid.ItemsSource = _tickerView;
+        UpdateDzengiCredentialStatus();
     }
 
     private bool FilterTicker(object item)
@@ -142,6 +144,68 @@ public partial class MainWindow : Window
     private void UpdateTickerCount()
     {
         TickerCountText.Text = $"{_tickerView.Cast<object>().Count():N0} из {_tickers.Count:N0} инструментов";
+    }
+
+    private void UpdateDzengiCredentialStatus()
+    {
+        DzengiCredentialStatusText.Text = DzengiCredentialStore.Exists
+            ? "Защищённый API-ключ сохранён локально. Проверка API ещё не выполнялась."
+            : "API-ключ не сохранён на этом компьютере.";
+    }
+
+    private void SaveDzengiCredentials_Click(object sender, RoutedEventArgs e)
+    {
+        var apiKey = DzengiApiKeyBox.Text.Trim();
+        var apiSecret = DzengiApiSecretBox.Password;
+
+        if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(apiSecret))
+        {
+            MessageBox.Show("Введите и API Key, и API Secret.", "Dzengi",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            DzengiCredentialStore.Save(apiKey, apiSecret);
+            DzengiApiKeyBox.Clear();
+            DzengiApiSecretBox.Clear();
+            UpdateDzengiCredentialStatus();
+            MessageBox.Show("Ключи зашифрованы и сохранены на этом компьютере.",
+                "Dzengi", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception)
+        {
+            MessageBox.Show("Не удалось сохранить ключи. Проверьте, что приложение запущено в Windows под обычной учётной записью.",
+                "Ошибка сохранения", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void DeleteDzengiCredentials_Click(object sender, RoutedEventArgs e)
+    {
+        if (!DzengiCredentialStore.Exists)
+        {
+            UpdateDzengiCredentialStatus();
+            return;
+        }
+
+        var answer = MessageBox.Show("Удалить сохранённые API Key и Secret с этого компьютера?",
+            "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            DzengiCredentialStore.Delete();
+            DzengiApiKeyBox.Clear();
+            DzengiApiSecretBox.Clear();
+            UpdateDzengiCredentialStatus();
+        }
+        catch (Exception)
+        {
+            MessageBox.Show("Не удалось удалить локально сохранённые данные.",
+                "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     protected override void OnClosed(EventArgs e)

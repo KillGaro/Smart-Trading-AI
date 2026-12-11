@@ -112,7 +112,29 @@
             <TabItem Header="Позиции и ордера"><Grid Margin="16"><TextBlock Text="Баланс, позиции и заявки появятся после отдельной безопасной интеграции приватного API Dzengi."/></Grid></TabItem>
             <TabItem Header="Риск-менеджмент"><Grid Margin="16"><StackPanel><TextBlock Text="Консервативный профиль" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Лимиты риска, дневная просадка, максимальная экспозиция и правила остановки будут настраиваться здесь." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/></StackPanel></Grid></TabItem>
             <TabItem Header="Журнал"><Grid Margin="16"><TextBlock Text="Журнал событий и решений будет сохраняться локально."/></Grid></TabItem>
-            <TabItem Header="Настройки"><Grid Margin="16"><StackPanel><TextBlock Text="Подключения" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Основная платформа: Dzengi.com. Для следующего этапа понадобятся API-ключ и секрет с минимальными правами, без разрешения на вывод средств. Ключи не отправляйте в чат и не добавляйте в GitHub." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/></StackPanel></Grid></TabItem>
+            <TabItem Header="Настройки">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16" MaxWidth="760" HorizontalAlignment="Left">
+                        <TextBlock Text="Подключение Dzengi" FontSize="22" FontWeight="SemiBold"/>
+                        <TextBlock Text="Ключ API используется только для чтения. Не включайте разрешения на торговлю или вывод средств. Публичные котировки продолжают работать и без API-ключа." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,18"/>
+                        <Border Background="{StaticResource PanelAltBrush}" CornerRadius="10" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Локальное защищённое хранилище" FontSize="16" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="DzengiCredentialStatusText" Text="API-ключ не сохранён на этом компьютере." Foreground="{StaticResource MutedBrush}" Margin="0,6,0,14"/>
+                                <TextBlock Text="API Key" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,5"/>
+                                <TextBox x:Name="DzengiApiKeyBox" Height="36" Padding="9,7" Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}" BorderBrush="#2B3A55" MaxLength="512"/>
+                                <TextBlock Text="API Secret" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,5"/>
+                                <PasswordBox x:Name="DzengiApiSecretBox" Height="36" Padding="9,7" Background="{StaticResource WindowBrush}" Foreground="{StaticResource TextBrush}" BorderBrush="#2B3A55" MaxLength="1024"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                    <Button Content="Сохранить локально" Click="SaveDzengiCredentials_Click" Margin="0,0,10,0"/>
+                                    <Button Content="Удалить сохранённый ключ" Click="DeleteDzengiCredentials_Click"/>
+                                </StackPanel>
+                                <TextBlock Text="Данные шифруются Windows DPAPI для текущей учётной записи Windows. Секрет не отображается повторно, не записывается в журнал и не отправляется в GitHub." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" FontSize="11" Margin="0,14,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
         </TabControl>
 
         <DockPanel Grid.Row="3" Margin="0,14,0,0">
