@@ -33,7 +33,9 @@ public sealed class MarketHistoryStore : IAsyncDisposable
             DataSource = fullPath,
             Mode = SqliteOpenMode.ReadWriteCreate,
             Cache = SqliteCacheMode.Shared,
-            Pooling = true
+            // Do not pool file-backed connections. Disposing a connection must
+            // release SQLite/WAL file handles (notably for Windows cleanup and upgrades).
+            Pooling = false
         }.ToString();
     }
 

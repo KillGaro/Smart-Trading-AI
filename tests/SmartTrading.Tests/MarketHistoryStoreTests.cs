@@ -1,4 +1,3 @@
-using Microsoft.Data.Sqlite;
 using SmartTrading.Domain;
 using SmartTrading.Storage;
 using Xunit;
@@ -133,17 +132,6 @@ public sealed class MarketHistoryStoreTests
 
     private static void DeleteDatabaseFiles(string path)
     {
-        // Microsoft.Data.Sqlite pools connections after Dispose. Clear only this
-        // test database's pool before removing its database and WAL sidecar files.
-        using (var poolKey = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = path,
-            Pooling = true
-        }.ToString()))
-        {
-            SqliteConnection.ClearPool(poolKey);
-        }
-
         foreach (var file in new[] { path, path + "-shm", path + "-wal" })
         {
             if (File.Exists(file))
