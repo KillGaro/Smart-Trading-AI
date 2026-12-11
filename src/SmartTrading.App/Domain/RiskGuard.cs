@@ -7,16 +7,21 @@ public sealed record RiskDecision(bool Allowed, string Reason)
 }
 
 /// <summary>
-/// Pure pre-trade policy. This class does not place orders and is deliberately
-/// independent from exchange clients and AI providers.
+/// Pure pre-trade policy. The assessment must describe the resulting account
+/// state after the proposed order; this class never places orders.
 /// </summary>
 public sealed class RiskGuard
 {
-    public RiskDecision Evaluate(TradingSignal signal, AppSettings settings, bool userApproved = false)
+    public RiskDecision Evaluate(
+        TradingSignal signal,
+        AppSettings settings,
+        RiskAssessment assessment,
+        bool userApproved = false)
     {
         ArgumentNullException.ThrowIfNull(signal);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(settings.RiskProfile);
+        ArgumentNullException.ThrowIfNull(assessment);
 
         if (!Enum.IsDefined(settings.Environment))
             return RiskDecision.Reject("Выбрана неизвестная среда торгового счёта.");
@@ -42,11 +47,30 @@ public sealed class RiskGuard
         if (string.IsNullOrWhiteSpace(signal.Rationale))
             return RiskDecision.Reject("У сигнала отсутствует обоснование.");
 
-        if (settings.RiskProfile.MaxRiskPerTradePercent is <= 0m or > 100m
-            || settings.RiskProfile.MaxDailyLossPercent is <= 0m or > 100m
-            || settings.RiskProfile.MaxOpenPositions <= 0
-            || settings.RiskProfile.MaxLeverage < 1)
+        var profile = settings.RiskProfile;
+        if (profile.MaxRiskPerTradePercent is <= 0m or > 100m
+            || profile.MaxDailyLossPercent is <= 0m or > 100m
+            || profile.MaxOpenPositions <= 0
+            || profile.MaxLeverage < 1)
             return RiskDecision.Reject("Профиль риска содержит недопустимые ограничения.");
+
+        if (assessment.PlannedRiskPercent is <= 0m or > 100m
+            || assessment.ProjectedDailyLossPercent is < 0m or > 100m
+            || assessment.OpenPositionsAfterTrade < 1
+            || assessment.RequestedLeverage < 1)
+            return RiskDecision.Reject("Расчётные параметры сделки содержат недопустимые значения.");
+
+        if (assessment.PlannedRiskPercent > profile.MaxRiskPerTradePercent)
+            return RiskDecision.Reject("Риск новой сделки превышает лимит на одну сделку.");
+
+        if (assessment.ProjectedDailyLossPercent > profile.MaxDailyLossPercent)
+            return RiskDecision.Reject("Прогнозируемая дневная просадка превышает установленный лимит.");
+
+        if (assessment.OpenPositionsAfterTrade > profile.MaxOpenPositions)
+            return RiskDecision.Reject("Количество открытых позиций после сделки превысит установленный лимит.");
+
+        if (assessment.RequestedLeverage > profile.MaxLeverage)
+            return RiskDecision.Reject("Запрошенное кредитное плечо превышает лимит профиля риска.");
 
         var accountIsSpot = settings.Environment is AccountEnvironment.SpotDemo or AccountEnvironment.SpotReal;
         if ((signal.Market == TradingMarket.Spot) != accountIsSpot)
