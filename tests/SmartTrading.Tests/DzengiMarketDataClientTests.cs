@@ -1,3 +1,4 @@
+using System.Net;
 using SmartTrading.MarketData;
 using Xunit;
 
@@ -56,5 +57,57 @@ public sealed class DzengiMarketDataClientTests
         var ticker = Assert.Single(tickers);
         Assert.Equal("XRP/USD", ticker.Symbol);
         Assert.Equal(2.5m, ticker.LastPrice);
+    }
+
+    [Fact]
+    public async Task GetTickersAsync_UsesAbsolutePublicEndpointWithoutCredentials()
+    {
+        var handler = new RecordingHandler(request =>
+        {
+            Assert.Equal(
+                "https://marketcap.dzengi.com/api/v1/token_crypto/ticker",
+                request.RequestUri?.AbsoluteUri);
+            Assert.Null(request.Headers.Authorization);
+            Assert.DoesNotContain(request.Headers, header =>
+                header.Key.Contains("api-key", StringComparison.OrdinalIgnoreCase) ||
+                header.Key.Contains("apiKey", StringComparison.OrdinalIgnoreCase));
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""[{ "symbol": "BTC/USD", "price": "65000" }]""")
+            };
+        });
+
+        using var httpClient = new HttpClient(handler);
+        using var client = new DzengiMarketDataClient(httpClient);
+
+        var ticker = Assert.Single(await client.GetTickersAsync());
+
+        Assert.Equal("BTC/USD", ticker.Symbol);
+        Assert.Equal(65000m, ticker.LastPrice);
+    }
+
+    [Fact]
+    public async Task GetTickersAsync_PropagatesHttpErrors()
+    {
+        var handler = new RecordingHandler(_ =>
+            new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+
+        using var httpClient = new HttpClient(handler);
+        using var client = new DzengiMarketDataClient(httpClient);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetTickersAsync());
+    }
+
+    private sealed class RecordingHandler(Func<HttpRequestMessage, HttpResponseMessage> responder)
+        : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(responder(request));
+        }
     }
 }

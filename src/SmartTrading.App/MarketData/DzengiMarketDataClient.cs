@@ -10,6 +10,9 @@ namespace SmartTrading.MarketData;
 /// </summary>
 public sealed class DzengiMarketDataClient : IDisposable
 {
+    private static readonly Uri TickerEndpoint =
+        new("https://marketcap.dzengi.com/api/v1/token_crypto/ticker");
+
     private readonly HttpClient _http;
     private readonly bool _ownsClient;
 
@@ -18,7 +21,6 @@ public sealed class DzengiMarketDataClient : IDisposable
         _ownsClient = httpClient is null;
         _http = httpClient ?? new HttpClient
         {
-            BaseAddress = new Uri("https://marketcap.dzengi.com/api/v1/token_crypto/"),
             Timeout = TimeSpan.FromSeconds(20)
         };
     }
@@ -27,7 +29,7 @@ public sealed class DzengiMarketDataClient : IDisposable
         CancellationToken cancellationToken = default)
     {
         using var response = await _http.GetAsync(
-            "ticker", HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            TickerEndpoint, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
