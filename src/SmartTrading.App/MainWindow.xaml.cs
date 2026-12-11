@@ -1,20 +1,114 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Data;
+using SmartTrading.MarketData;
 
 namespace SmartTrading;
 
 public partial class MainWindow : Window
 {
+    private readonly BinanceSpotMarketDataClient _marketClient = new();
+    private readonly ObservableCollection<SpotTicker24h> _tickers = [];
+    private readonly ICollectionView _tickerView;
+    private bool _isRefreshing;
+
     public MainWindow()
     {
         InitializeComponent();
+        _tickerView = CollectionViewSource.GetDefaultView(_tickers);
+        _tickerView.Filter = FilterTicker;
+        MarketGrid.ItemsSource = _tickerView;
     }
 
-    private void Connect_Click(object sender, RoutedEventArgs e)
+    private bool FilterTicker(object item)
     {
-        MessageBox.Show(
-            "Подключение Binance будет добавлено следующим этапом.\n\nНе вставляйте API-ключи в чат или исходный код.",
-            "Smart Trading AI",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        if (item is not SpotTicker24h ticker)
+            return false;
+
+        var query = TickerSearchBox?.Text?.Trim();
+        return string.IsNullOrEmpty(query)
+            || ticker.Symbol.Contains(query, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void TickerSearchBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        _tickerView.Refresh();
+        UpdateTickerCount();
+    }
+
+    private async void Connect_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isRefreshing)
+            return;
+
+        _isRefreshing = true;
+        SetRefreshState(true);
+
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var symbolsTask = _marketClient.GetTradingSymbolsAsync(timeout.Token);
+            var tickersTask = _marketClient.Get24hTickersAsync(timeout.Token);
+            await Task.WhenAll(symbolsTask, tickersTask);
+
+            var activeUsdtSymbols = symbolsTask.Result
+                .Where(x => string.Equals(x.QuoteAsset, "USDT", StringComparison.OrdinalIgnoreCase))
+                .Select(x => x.Symbol)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var rows = tickersTask.Result
+                .Where(x => activeUsdtSymbols.Contains(x.Symbol))
+                .OrderByDescending(x => x.QuoteVolume)
+                .ToArray();
+
+            _tickers.Clear();
+            foreach (var ticker in rows)
+                _tickers.Add(ticker);
+
+            _tickerView.Refresh();
+            MarketSummaryText.Text = $"{rows.Length:N0} пар";
+            MarketStatusText.Text = $"Обновлено: {DateTime.Now:HH:mm:ss} · Binance Spot · USDT";
+            ApplicationStatusText.Text = "СОСТОЯНИЕ: РЫНОЧНЫЕ ДАННЫЕ ПОЛУЧЕНЫ";
+            UpdateTickerCount();
+        }
+        catch (OperationCanceledException)
+        {
+            MarketStatusText.Text = "Превышено время ожидания ответа Binance. Попробуйте ещё раз.";
+            ApplicationStatusText.Text = "СОСТОЯНИЕ: ТАЙМАУТ ПОДКЛЮЧЕНИЯ";
+        }
+        catch (HttpRequestException ex)
+        {
+            MarketStatusText.Text = $"Ошибка сети или Binance: {ex.Message}";
+            ApplicationStatusText.Text = "СОСТОЯНИЕ: ОШИБКА ПОЛУЧЕНИЯ ДАННЫХ";
+        }
+        catch (Exception ex)
+        {
+            MarketStatusText.Text = $"Не удалось обновить рынок: {ex.Message}";
+            ApplicationStatusText.Text = "СОСТОЯНИЕ: ОШИБКА";
+        }
+        finally
+        {
+            _isRefreshing = false;
+            SetRefreshState(false);
+        }
+    }
+
+    private void SetRefreshState(bool isRefreshing)
+    {
+        MarketStatusText.Text = isRefreshing ? "Загрузка списка пар и котировок Binance…" : MarketStatusText.Text;
+        ApplicationStatusText.Text = isRefreshing ? "СОСТОЯНИЕ: ЗАГРУЗКА РЫНКА" : ApplicationStatusText.Text;
+        Mouse.OverrideCursor = isRefreshing ? System.Windows.Input.Cursors.Wait : null;
+    }
+
+    private void UpdateTickerCount()
+    {
+        TickerCountText.Text = $"{_tickerView.Cast<object>().Count():N0} из {_tickers.Count:N0} пар";
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _marketClient.Dispose();
+        base.OnClosed(e);
     }
 }
