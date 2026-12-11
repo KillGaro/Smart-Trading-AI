@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using SmartTrading.Domain;
 using SmartTrading.Storage;
 using Xunit;
@@ -111,7 +112,7 @@ public sealed class MarketHistoryStoreTests
             await using var store = new MarketHistoryStore(path);
             var start = DateTimeOffset.UtcNow;
             var candles = Enumerable.Range(0, 5)
-                .Select(i => new MarketCandle(start.AddMinutes(i), 10m, 12m, 9m, 11m + i, 100m))
+                .Select(i => new MarketCandle(start.AddMinutes(i), 10m, 20m, 9m, 11m + i, 100m))
                 .ToArray();
 
             await store.SaveCandlesAsync("Dzengi", "BTC/USD", "1m", candles);
@@ -132,6 +133,17 @@ public sealed class MarketHistoryStoreTests
 
     private static void DeleteDatabaseFiles(string path)
     {
+        // Microsoft.Data.Sqlite pools connections after Dispose. Clear only this
+        // test database's pool before removing its database and WAL sidecar files.
+        using (var poolKey = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = path,
+            Pooling = true
+        }.ToString()))
+        {
+            SqliteConnection.ClearPool(poolKey);
+        }
+
         foreach (var file in new[] { path, path + "-shm", path + "-wal" })
         {
             if (File.Exists(file))
