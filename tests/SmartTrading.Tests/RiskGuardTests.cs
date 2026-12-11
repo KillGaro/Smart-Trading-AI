@@ -1,3 +1,4 @@
+using Xunit;
 using SmartTrading.Domain;
 
 namespace SmartTrading.Tests;
