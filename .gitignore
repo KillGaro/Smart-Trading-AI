@@ -14,7 +14,7 @@ artifacts/
 # Secrets and local configuration
 .env
 .env.*
-! .env.example
+!.env.example
 appsettings.Local.json
 secrets.json
 *.pfx
