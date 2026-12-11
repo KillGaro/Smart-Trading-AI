@@ -75,11 +75,11 @@ public sealed class RiskGuardTests
     }
 
     [Theory]
-    [InlineData(-0.01)]
-    [InlineData(1.01)]
-    public void ConfidenceOutsideRange_IsRejected(decimal confidence)
+    [InlineData(-0.01d)]
+    [InlineData(1.01d)]
+    public void ConfidenceOutsideRange_IsRejected(double confidence)
     {
-        var signal = ValidSignal() with { Confidence = confidence };
+        var signal = ValidSignal() with { Confidence = (decimal)confidence };
         var settings = AppSettings.SafeDefaults with { OperationMode = OperationMode.Automated };
 
         Assert.False(_guard.Evaluate(signal, settings).Allowed);
