@@ -9,6 +9,7 @@ namespace SmartTrading;
 public partial class MainWindow : Window
 {
     private readonly BinanceSpotMarketDataClient _marketClient = new();
+    private readonly BinanceUsdMarginedFuturesMarketDataClient _futuresClient = new();
     private readonly ObservableCollection<SpotTicker24h> _tickers = [];
     private readonly ICollectionView _tickerView;
     private bool _isRefreshing;
@@ -48,19 +49,41 @@ public partial class MainWindow : Window
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-            var symbolsTask = _marketClient.GetTradingSymbolsAsync(timeout.Token);
-            var tickersTask = _marketClient.Get24hTickersAsync(timeout.Token);
-            await Task.WhenAll(symbolsTask, tickersTask);
+            var isFutures = MarketTypeSelector.SelectedIndex == 1;
+            SpotTicker24h[] rows;
+            if (isFutures)
+            {
+                var symbolsTask = _futuresClient.GetTradingSymbolsAsync(timeout.Token);
+                var tickersTask = _futuresClient.Get24hTickersAsync(timeout.Token);
+                await Task.WhenAll(symbolsTask, tickersTask);
 
-            var activeUsdtSymbols = symbolsTask.Result
-                .Where(x => string.Equals(x.QuoteAsset, "USDT", StringComparison.OrdinalIgnoreCase))
-                .Select(x => x.Symbol)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var activeSymbols = symbolsTask.Result
+                    .Select(x => x.Symbol)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            var rows = tickersTask.Result
-                .Where(x => activeUsdtSymbols.Contains(x.Symbol))
-                .OrderByDescending(x => x.QuoteVolume)
-                .ToArray();
+                rows = tickersTask.Result
+                    .Where(x => activeSymbols.Contains(x.Symbol))
+                    .Select(x => new SpotTicker24h(x.Symbol, x.LastPrice, x.PriceChangePercent,
+                        x.QuoteVolume, x.HighPrice, x.LowPrice))
+                    .OrderByDescending(x => x.QuoteVolume)
+                    .ToArray();
+            }
+            else
+            {
+                var symbolsTask = _marketClient.GetTradingSymbolsAsync(timeout.Token);
+                var tickersTask = _marketClient.Get24hTickersAsync(timeout.Token);
+                await Task.WhenAll(symbolsTask, tickersTask);
+
+                var activeSymbols = symbolsTask.Result
+                    .Where(x => string.Equals(x.QuoteAsset, "USDT", StringComparison.OrdinalIgnoreCase))
+                    .Select(x => x.Symbol)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                rows = tickersTask.Result
+                    .Where(x => activeSymbols.Contains(x.Symbol))
+                    .OrderByDescending(x => x.QuoteVolume)
+                    .ToArray();
+            }
 
             _tickers.Clear();
             foreach (var ticker in rows)
@@ -68,7 +91,8 @@ public partial class MainWindow : Window
 
             _tickerView.Refresh();
             MarketSummaryText.Text = $"{rows.Length:N0} пар";
-            MarketStatusText.Text = $"Обновлено: {DateTime.Now:HH:mm:ss} · Binance Spot · USDT";
+            var marketName = isFutures ? "Binance USDⓈ-M Futures" : "Binance Spot";
+            MarketStatusText.Text = $"Обновлено: {DateTime.Now:HH:mm:ss} · {marketName} · USDT";
             ApplicationStatusText.Text = "СОСТОЯНИЕ: РЫНОЧНЫЕ ДАННЫЕ ПОЛУЧЕНЫ";
             UpdateTickerCount();
         }
@@ -109,6 +133,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _marketClient.Dispose();
+        _futuresClient.Dispose();
         base.OnClosed(e);
     }
 }
