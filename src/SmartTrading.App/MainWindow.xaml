@@ -1,0 +1,59 @@
+<Window x:Class="SmartTrading.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Smart Trading AI" Height="900" Width="1440" MinHeight="720" MinWidth="1120"
+        Background="{StaticResource WindowBrush}" WindowStartupLocation="CenterScreen">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="SMART TRADING AI" FontSize="24" FontWeight="Bold"/>
+                <TextBlock Text="Интеллектуальная торговая платформа" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="#173A32" CornerRadius="8" Padding="12,7" Margin="0,0,10,0">
+                    <TextBlock Text="● DEMO · БЕЗОПАСНЫЙ РЕЖИМ" Foreground="{StaticResource GreenBrush}" FontSize="11" FontWeight="SemiBold"/>
+                </Border>
+                <Button Content="Подключить Binance" Click="Connect_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,18">
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="18" Margin="0,0,10,0">
+                <StackPanel><TextBlock Text="Баланс демо" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="— USDT" FontSize="25" FontWeight="SemiBold" Margin="0,8,0,0"/><TextBlock Text="Ожидает подключения" Foreground="{StaticResource MutedBrush}" FontSize="11"/></StackPanel>
+            </Border>
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="18" Margin="0,0,10,0">
+                <StackPanel><TextBlock Text="Результат сегодня" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="— USDT" FontSize="25" FontWeight="SemiBold" Margin="0,8,0,0"/><TextBlock Text="Торговля не запускалась" Foreground="{StaticResource MutedBrush}" FontSize="11"/></StackPanel>
+            </Border>
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="18" Margin="0,0,10,0">
+                <StackPanel><TextBlock Text="Рынок" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="Не подключён" FontSize="25" FontWeight="SemiBold" Margin="0,8,0,0"/><TextBlock Text="Spot / USDⓈ-M Futures" Foreground="{StaticResource MutedBrush}" FontSize="11"/></StackPanel>
+            </Border>
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="18">
+                <StackPanel><TextBlock Text="ИИ-аналитик" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="Не настроен" FontSize="25" FontWeight="SemiBold" Margin="0,8,0,0"/><TextBlock Text="Cloudflare Workers AI" Foreground="{StaticResource MutedBrush}" FontSize="11"/></StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <TabControl Grid.Row="2" Background="{StaticResource PanelBrush}" BorderBrush="#26344D" Padding="8">
+            <TabItem Header="Главная"><Grid Margin="16"><StackPanel><TextBlock Text="Добро пожаловать в Smart Trading AI" FontSize="22" FontWeight="SemiBold"/><TextBlock Text="Рабочая среда создана. Подключение биржи, рыночный сканер и ИИ будут добавляться отдельными проверяемыми этапами." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,20"/><Border Background="{StaticResource PanelAltBrush}" CornerRadius="10" Padding="16"><StackPanel><TextBlock Text="Защита капитала включена" Foreground="{StaticResource GreenBrush}" FontWeight="SemiBold"/><TextBlock Text="Реальная торговля в этой версии отключена. Сначала будут реализованы получение данных и тестирование в демосреде." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel></Border></StackPanel></Grid></TabItem>
+            <TabItem Header="Сканер рынка"><Grid Margin="16"><StackPanel><TextBlock Text="Сканер торговых пар" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="После подключения будут отображаться доступные инструменты Binance, объёмы, волатильность и результаты фильтрации." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/></StackPanel></Grid></TabItem>
+            <TabItem Header="Графики"><Grid Margin="16"><TextBlock Text="Графики и технические индикаторы появятся на этапе подключения рыночных данных." Foreground="{StaticResource MutedBrush}"/></Grid></TabItem>
+            <TabItem Header="ИИ-аналитик"><Grid Margin="16"><StackPanel><TextBlock Text="ИИ-аналитик" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Cloudflare Workers AI ещё не подключён. API-токен будет храниться локально и не попадёт в репозиторий." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/></StackPanel></Grid></TabItem>
+            <TabItem Header="Автоторговля"><Grid Margin="16"><StackPanel><TextBlock Text="Управление торговлей" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Автоматическое исполнение ордеров пока отключено." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,12"/><Button Content="Аварийная остановка" HorizontalAlignment="Left" Foreground="{StaticResource RedBrush}" IsEnabled="False"/></StackPanel></Grid></TabItem>
+            <TabItem Header="Позиции и ордера"><Grid Margin="16"><TextBlock Text="Открытые позиции и заявки будут доступны после реализации адаптеров Binance."/></Grid></TabItem>
+            <TabItem Header="Риск-менеджмент"><Grid Margin="16"><StackPanel><TextBlock Text="Консервативный профиль" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Лимиты риска, дневная просадка, максимальная экспозиция и правила остановки будут настраиваться здесь." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/></StackPanel></Grid></TabItem>
+            <TabItem Header="Журнал"><Grid Margin="16"><TextBlock Text="Журнал событий и решений будет сохраняться локально."/></Grid></TabItem>
+            <TabItem Header="Настройки"><Grid Margin="16"><StackPanel><TextBlock Text="Настройки подключения" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Binance API, Cloudflare Workers AI, режимы Demo/Real, уведомления и безопасность." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/></StackPanel></Grid></TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="3" Margin="0,14,0,0">
+            <TextBlock Text="СОСТОЯНИЕ: ОЖИДАЕТ НАСТРОЙКИ" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+            <TextBlock DockPanel.Dock="Right" Text=".NET 10 · Первая версия" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+        </DockPanel>
+    </Grid>
+</Window>

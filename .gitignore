@@ -1,0 +1,25 @@
+# Build output
+**/bin/
+**/obj/
+.vs/
+TestResults/
+artifacts/
+
+# User and machine settings
+*.user
+*.suo
+*.cache
+*.log
+
+# Secrets and local configuration
+.env
+.env.*
+! .env.example
+appsettings.Local.json
+secrets.json
+*.pfx
+*.p12
+
+# IDE
+.idea/
+.vscode/
