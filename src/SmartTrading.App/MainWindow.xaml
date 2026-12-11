@@ -67,7 +67,15 @@
                             <TextBlock Text="Торговые пары Binance Spot" FontSize="20" FontWeight="SemiBold"/>
                             <TextBlock x:Name="MarketStatusText" Text="Нажмите «Обновить рынок», чтобы загрузить котировки." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
                         </StackPanel>
-                        <Button DockPanel.Dock="Right" Content="Обновить" Click="Connect_Click" Margin="12,0,0,0"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ComboBox x:Name="MarketTypeSelector" Width="170" Height="34" SelectedIndex="0"
+                                      Background="{StaticResource PanelAltBrush}" Foreground="{StaticResource TextBrush}"
+                                      VerticalContentAlignment="Center" Margin="0,0,10,0">
+                                <ComboBoxItem Content="Spot · USDT"/>
+                                <ComboBoxItem Content="USDⓈ-M Futures"/>
+                            </ComboBox>
+                            <Button Content="Обновить" Click="Connect_Click"/>
+                        </StackPanel>
                     </DockPanel>
                     <Grid Grid.Row="1" Margin="0,0,0,12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
