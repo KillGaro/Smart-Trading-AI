@@ -44,11 +44,11 @@
                 <Grid Margin="16">
                     <StackPanel>
                         <TextBlock Text="Добро пожаловать в Smart Trading AI" FontSize="22" FontWeight="SemiBold"/>
-                        <TextBlock Text="Основная платформа — Dzengi.com. Сейчас приложение подключает только публичные рыночные данные; торговые операции и доступ к балансу не активированы." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,20"/>
+                        <TextBlock Text="Основная платформа — Dzengi.com. Приложение получает публичные рыночные данные; личный аккаунт и торговые операции пока не подключены." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,20"/>
                         <Border Background="{StaticResource PanelAltBrush}" CornerRadius="10" Padding="16">
                             <StackPanel>
                                 <TextBlock Text="Защита капитала включена" Foreground="{StaticResource GreenBrush}" FontWeight="SemiBold"/>
-                                <TextBlock Text="API-ключи пока не запрашиваются. Публичный сканер работает без доступа к аккаунту и не может размещать ордера." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <TextBlock Text="Публичный сканер не использует API-ключ и не имеет доступа к аккаунту. Сохранённый ключ пока не отправляется в Dzengi." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -109,14 +109,14 @@
             <TabItem Header="Графики"><Grid Margin="16"><TextBlock Text="Графики и технические индикаторы будут добавлены после подключения потока котировок Dzengi."/></Grid></TabItem>
             <TabItem Header="ИИ-аналитик"><Grid Margin="16"><StackPanel><TextBlock Text="ИИ-аналитик" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Cloudflare Workers AI ещё не подключён. API-токен будет храниться локально и не попадёт в репозиторий." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/></StackPanel></Grid></TabItem>
             <TabItem Header="Автоторговля"><Grid Margin="16"><StackPanel><TextBlock Text="Управление торговлей" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Исполнение ордеров Dzengi пока не подключено. Реальная торговля выключена." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,12"/><Button Content="Аварийная остановка" HorizontalAlignment="Left" Foreground="{StaticResource RedBrush}" IsEnabled="False"/></StackPanel></Grid></TabItem>
-            <TabItem Header="Позиции и ордера"><Grid Margin="16"><TextBlock Text="Баланс, позиции и заявки появятся после отдельной безопасной интеграции приватного API Dzengi."/></Grid></TabItem>
+            <TabItem Header="Позиции и ордера"><Grid Margin="16"><TextBlock Text="Баланс, позиции и заявки появятся после отдельной интеграции API с необходимыми разрешениями. Ключ «Только чтение» не предоставляет доступ к балансу."/></Grid></TabItem>
             <TabItem Header="Риск-менеджмент"><Grid Margin="16"><StackPanel><TextBlock Text="Консервативный профиль" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Лимиты риска, дневная просадка, максимальная экспозиция и правила остановки будут настраиваться здесь." Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"/></StackPanel></Grid></TabItem>
             <TabItem Header="Журнал"><Grid Margin="16"><TextBlock Text="Журнал событий и решений будет сохраняться локально."/></Grid></TabItem>
             <TabItem Header="Настройки">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="16" MaxWidth="760" HorizontalAlignment="Left">
-                        <TextBlock Text="Подключение Dzengi" FontSize="22" FontWeight="SemiBold"/>
-                        <TextBlock Text="Ключ API используется только для чтения. Не включайте разрешения на торговлю или вывод средств. Публичные котировки продолжают работать и без API-ключа." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,18"/>
+                        <TextBlock Text="Ключ API Dzengi" FontSize="22" FontWeight="SemiBold"/>
+                        <TextBlock Text="Разрешение «Чтение» предназначено для просмотра рыночной информации и не открывает баланс или торговые операции. Текущий публичный сканер работает без ключа. Сохранённые данные пока только хранятся локально и не отправляются в Dzengi." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,18"/>
                         <Border Background="{StaticResource PanelAltBrush}" CornerRadius="10" Padding="16">
                             <StackPanel>
                                 <TextBlock Text="Локальное защищённое хранилище" FontSize="16" FontWeight="SemiBold"/>
