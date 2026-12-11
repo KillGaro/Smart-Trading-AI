@@ -16,6 +16,19 @@ public sealed class RiskGuard
     {
         ArgumentNullException.ThrowIfNull(signal);
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(settings.RiskProfile);
+
+        if (!Enum.IsDefined(settings.Environment))
+            return RiskDecision.Reject("Выбрана неизвестная среда торгового счёта.");
+
+        if (!Enum.IsDefined(settings.OperationMode))
+            return RiskDecision.Reject("Выбран неизвестный режим работы.");
+
+        if (!Enum.IsDefined(signal.Market))
+            return RiskDecision.Reject("Указан неизвестный тип рынка.");
+
+        if (!Enum.IsDefined(signal.Direction))
+            return RiskDecision.Reject("Указано неизвестное направление сигнала.");
 
         if (string.IsNullOrWhiteSpace(signal.Symbol))
             return RiskDecision.Reject("Не указан торговый символ.");
@@ -29,9 +42,22 @@ public sealed class RiskGuard
         if (string.IsNullOrWhiteSpace(signal.Rationale))
             return RiskDecision.Reject("У сигнала отсутствует обоснование.");
 
-        if (settings.Environment is AccountEnvironment.SpotReal or AccountEnvironment.FuturesReal
-            && !settings.AllowLiveTrading)
+        if (settings.RiskProfile.MaxRiskPerTradePercent is <= 0m or > 100m
+            || settings.RiskProfile.MaxDailyLossPercent is <= 0m or > 100m
+            || settings.RiskProfile.MaxOpenPositions <= 0
+            || settings.RiskProfile.MaxLeverage < 1)
+            return RiskDecision.Reject("Профиль риска содержит недопустимые ограничения.");
+
+        var accountIsSpot = settings.Environment is AccountEnvironment.SpotDemo or AccountEnvironment.SpotReal;
+        if ((signal.Market == TradingMarket.Spot) != accountIsSpot)
+            return RiskDecision.Reject("Тип сигнала не соответствует выбранному типу торгового счёта.");
+
+        var isRealEnvironment = settings.Environment is AccountEnvironment.SpotReal or AccountEnvironment.FuturesReal;
+        if (isRealEnvironment && !settings.AllowLiveTrading)
             return RiskDecision.Reject("Реальная торговля отключена в настройках.");
+
+        if (isRealEnvironment && !userApproved)
+            return RiskDecision.Reject("Для каждой реальной сделки требуется отдельное подтверждение пользователя.");
 
         if (settings.OperationMode == OperationMode.AnalysisOnly)
             return RiskDecision.Reject("В режиме анализа размещение заявок запрещено.");
